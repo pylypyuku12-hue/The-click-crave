@@ -1,0 +1,24 @@
+name: Public media delivery test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/public-media-test.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render test graphic
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          mkdir -p media
+          ffmpeg -v error -f lavfi -i color=c=0xE8DCCB:s=1000x1500 -vf "drawbox=x=70:y=70:w=860:h=1360:color=0xF7F2EA:t=fill,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='CLICKCRAVE':fontsize=65:fontcolor=0x40372F:x=(w-tw)/2:y=180,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='A cleaner desk':fontsize=60:fontcolor=0x40372F:x=(w-tw)/2:y=580,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='Start with cable organization':fontsize=38:fontcolor=0x40372F:x=(w-tw)/2:y=720" -frames:v 1 -threads 1 media/test-pin.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/test-pin.png
+          git diff --cached --quiet || (git commit -m "Render public test graphic" && git push)
